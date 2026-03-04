@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AutoAdversary++ | Results</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <div class="scanlines"></div>
+  <header class="site-header">
+    <div class="logo-block">
+      <span class="logo-tag">&lt;RESULTS/&gt;</span>
+      <h1 class="logo-title">AutoAdversary<span class="pp">++</span></h1>
+      <p class="logo-sub">Search Complete · {{ algorithm | upper }} · {{ strategy.replace('_',' ') | title }}</p>
+    </div>
+    <nav class="status-bar">
+      <span class="dot green"></span><span>COMPLETE</span>
+      <span class="sep">|</span><span>{{ iterations }} iters · {{ wall_elapsed_ms }}ms</span>
+    </nav>
+  </header>
+  <main class="main-container">
+    <section class="summary-banner">
+      <div class="banner-stat"><span class="stat-val">{{ improvement_pct }}%</span><span class="stat-label">Runtime Degradation</span></div>
+      <div class="banner-stat"><span class="stat-val">{{ best_fitness }}</span><span class="stat-label">Best Fitness</span></div>
+      <div class="banner-stat"><span class="stat-val">{{ best_runtime }} ms</span><span class="stat-label">Adversarial Runtime</span></div>
+      <div class="banner-stat"><span class="stat-val">{{ best_comparisons | format_number }}</span><span class="stat-label">Comparisons</span></div>
+    </section>
+    <section class="results-section">
+      <div class="panel-header"><span class="panel-tag">METRICS</span><h3>Baseline vs Adversarial</h3></div>
+      <table class="metrics-table">
+        <thead><tr><th>Metric</th><th>Baseline</th><th>Adversarial</th><th>Delta</th></tr></thead>
+        <tbody>
+          <tr><td>Fitness</td><td>{{ baseline_fitness }}</td><td class="highlight">{{ best_fitness }}</td><td class="pos">{{ "+%.4f"|format(best_fitness - baseline_fitness) }}</td></tr>
+          <tr><td>Runtime (ms)</td><td>{{ baseline_runtime }}</td><td class="highlight">{{ best_runtime }}</td><td class="pos">{{ "+%.3f"|format(best_runtime - baseline_runtime) }}</td></tr>
+          <tr><td>Comparisons</td><td>{{ baseline_comparisons }}</td><td class="highlight">{{ best_comparisons }}</td><td class="pos">{{ best_comparisons - baseline_comparisons }}</td></tr>
+          <tr><td>Imbalance</td><td>{{ baseline_imbalance }}</td><td class="highlight">{{ best_imbalance }}</td><td>{{ best_imbalance - baseline_imbalance }}</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="results-section">
+      <div class="panel-header"><span class="panel-tag">CHARTS</span><h3>Optimisation Trajectories</h3></div>
+      <div class="charts-grid">
+        {% if charts.fitness %}<div class="chart-card"><h4>Fitness vs Generation</h4><img src="data:image/png;base64,{{ charts.fitness }}" alt="fitness"/></div>{% endif %}
+        {% if charts.runtime %}<div class="chart-card"><h4>Runtime vs Generation</h4><img src="data:image/png;base64,{{ charts.runtime }}" alt="runtime"/></div>{% endif %}
+        {% if charts.comparisons %}<div class="chart-card"><h4>Comparisons vs Generation</h4><img src="data:image/png;base64,{{ charts.comparisons }}" alt="comparisons"/></div>{% endif %}
+        {% if charts.mutations %}<div class="chart-card"><h4>Mutation Effectiveness</h4><img src="data:image/png;base64,{{ charts.mutations }}" alt="mutations"/></div>{% endif %}
+        {% if charts.temperature %}<div class="chart-card"><h4>SA Temperature Schedule</h4><img src="data:image/png;base64,{{ charts.temperature }}" alt="temperature"/></div>{% endif %}
+      </div>
+    </section>
+    <section class="results-section">
+      <div class="panel-header"><span class="panel-tag">MUTATIONS</span><h3>Operator Breakdown</h3></div>
+      <table class="metrics-table">
+        <thead><tr><th>Operator</th><th>Attempts</th><th>Successes</th><th>Success Rate</th></tr></thead>
+        <tbody>
+          {% for m in mutation_summary %}
+          <tr><td><code>{{ m.name }}</code></td><td>{{ m.attempts }}</td><td>{{ m.successes }}</td>
+          <td><div class="rate-bar-wrap"><div class="rate-bar" style="width:{{ m.success_rate }}%"></div><span>{{ m.success_rate }}%</span></div></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+    <section class="results-section">
+      <div class="panel-header"><span class="panel-tag">INPUT</span><h3>Adversarial Input Preview (first 40 / {{ best_input_len }})</h3></div>
+      <div class="input-preview">
+        {% for v in best_input_preview %}<span class="input-token">{{ v }}</span>{% endfor %}
+        {% if best_input_len > 40 %}<span class="input-ellipsis">… {{ best_input_len - 40 }} more</span>{% endif %}
+      </div>
+    </section>
+    <div class="back-btn-wrap"><a href="/" class="run-btn back-btn"><span>◀</span><span>NEW EXPERIMENT</span></a></div>
+  </main>
+  <footer class="site-footer">AutoAdversary++ · Adversarial Algorithm Research Framework</footer>
+</body>
+</html>

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AutoAdversary++</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <div class="scanlines"></div>
+  <header class="site-header">
+    <div class="logo-block">
+      <span class="logo-tag">&lt;SYSTEM/&gt;</span>
+      <h1 class="logo-title">AutoAdversary<span class="pp">++</span></h1>
+      <p class="logo-sub">Adaptive Adversarial Input Generator · Algorithm Stress Testing</p>
+    </div>
+    <nav class="status-bar">
+      <span class="dot green"></span><span>ONLINE</span>
+      <span class="sep">|</span>
+      <span class="dot yellow"></span><span>OPTIMIZER READY</span>
+    </nav>
+  </header>
+  <main class="main-container">
+    {% if error %}<div class="alert-error"><span>⚠</span> {{ error }}</div>{% endif %}
+    <section class="hero-panel">
+      <div class="hero-text">
+        <h2>Discover Worst-Case Inputs</h2>
+        <p>AutoAdversary++ treats adversarial input generation as an optimisation problem. It mutates candidate inputs through hill-climbing or simulated annealing to <em>maximise execution time, comparison count, and structural degradation</em>.</p>
+        <div class="formula-block"><code>fitness = w_r·norm(runtime) + w_c·norm(comparisons) + w_i·norm(imbalance) + w_d·norm(depth)</code></div>
+      </div>
+      <div class="hero-grid">
+        <div class="stat-chip">QUICKSORT<br><small>O(n²) worst case</small></div>
+        <div class="stat-chip">BST<br><small>Height → n</small></div>
+        <div class="stat-chip">MERGESORT<br><small>Depth stress</small></div>
+        <div class="stat-chip">HEAP<br><small>Sift-down chains</small></div>
+      </div>
+    </section>
+    <section class="config-panel">
+      <div class="panel-header"><span class="panel-tag">CONFIG</span><h3>Experiment Setup</h3></div>
+      <form action="/run" method="POST" class="config-form" id="mainForm">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="algorithm">Target Algorithm</label>
+            <div class="select-wrap">
+              <select id="algorithm" name="algorithm">
+                {% for alg in algorithms %}<option value="{{ alg }}">{{ alg | upper }}</option>{% endfor %}
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="pivot">QuickSort Pivot Strategy</label>
+            <div class="select-wrap">
+              <select id="pivot" name="pivot">
+                {% for p in pivots %}<option value="{{ p }}">{{ p.replace('_',' ') | title }}</option>{% endfor %}
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="strategy">Optimisation Strategy</label>
+            <div class="select-wrap">
+              <select id="strategy" name="strategy">
+                {% for s in strategies %}<option value="{{ s }}">{{ s.replace('_',' ') | title }}</option>{% endfor %}
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="init_strategy">Initial Input Pattern</label>
+            <div class="select-wrap">
+              <select id="init_strategy" name="init_strategy">
+                <option value="random_uniform">Random Uniform</option>
+                <option value="sorted_asc">Sorted Ascending</option>
+                <option value="sorted_desc">Sorted Descending</option>
+                <option value="nearly_sorted">Nearly Sorted</option>
+                <option value="all_equal">All Equal</option>
+                <option value="organ_pipe">Organ Pipe</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group full-width">
+            <label for="input_size">Input Size: <span id="sizeDisplay">{{ default_size }}</span></label>
+            <input type="range" id="input_size" name="input_size"
+              min="{{ min_size }}" max="{{ max_size }}" value="{{ default_size }}" step="8"
+              oninput="document.getElementById('sizeDisplay').textContent=this.value">
+            <div class="range-labels"><span>{{ min_size }}</span><span>{{ max_size }}</span></div>
+          </div>
+        </div>
+        <button type="submit" class="run-btn" id="runBtn">
+          <span>▶</span><span>LAUNCH ADVERSARIAL SEARCH</span>
+        </button>
+      </form>
+    </section>
+    <section class="info-grid">
+      <div class="info-card"><h4>Hill Climbing</h4><p>Greedy best-first search. Detects stagnation and boosts mutation intensity automatically.</p></div>
+      <div class="info-card"><h4>Simulated Annealing</h4><p>Probabilistic acceptance of worse solutions. Geometric cooling with restarts to escape local maxima.</p></div>
+      <div class="info-card"><h4>Mutation Operators</h4><p>Five operators with adaptive Thompson-sampling selection based on empirical success rates.</p></div>
+    </section>
+  </main>
+  <footer class="site-footer">AutoAdversary++ &nbsp;·&nbsp; Adversarial Algorithm Research Framework</footer>
+  <script>
+    const algSel = document.getElementById('algorithm');
+    const pivotSel = document.getElementById('pivot');
+    function togglePivot() { pivotSel.disabled = algSel.value !== 'quicksort'; }
+    algSel.addEventListener('change', togglePivot);
+    togglePivot();
+  </script>
+</body>
+</html>
